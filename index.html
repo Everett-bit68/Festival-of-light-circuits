@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festival of Lights Circuit</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="game-shell">
+        <header class="hud-bar">
+            <div class="title-group">
+                <h1>FESTIVAL OF LIGHTS</h1>
+                <span class="subtitle">CIRCUIT PUZZLE | STAGE 01</span>
+            </div>
+            <div class="stats-group">
+                <div class="stat-pill">
+                    <span class="stat-label">HOUSES</span>
+                    <span id="houses-value" class="stat-value">0 / 2</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">MOVES</span>
+                    <span id="moves-value" class="stat-value">0</span>
+                </div>
+            </div>
+            <div class="controls-group">
+                <button id="mute-btn" type="button">Mute</button>
+                <button id="reset-btn" type="button">Reset</button>
+            </div>
+        </header>
+        <div class="canvas-wrapper">
+            <canvas id="game-canvas" width="600" height="600"></canvas>
+            <div id="overlay" class="overlay hidden">
+                <div class="overlay-card">
+                    <p class="overlay-kicker">ALL HOUSES LIT</p>
+                    <h2 id="overlay-title">STAGE COMPLETE</h2>
+                    <p id="overlay-text">You connected the village in 0 moves</p>
+                    <button id="replay-btn" type="button" class="primary-btn">Play again</button>
+                </div>
+            </div>
+        </div>
+        <footer class="footer-bar">
+            <span>Click any wire tile to rotate it 90° and connect the power source to every house</span>
+            <span id="status-text">Waiting for power...</span>
+        </footer>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

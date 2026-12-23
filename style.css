@@ -1,0 +1,86 @@
+:root{
+    --bg-deep: #0b132b;
+    --panel-bg: rgba(16,26,52,0.9);
+    --panel-border: rgba(255,214,102,0.2);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-gold: #ffd166;
+    --accent-teal: #34f5c5;
+}
+*{
+    box-sizing: border-box; margin: 0; padding: 0;
+}
+body{
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: radial-gradient(circle at top, #1c2e5a 0%, var(--bg-deep) 70%);
+    color: var(--text-main);
+}
+.game-shell{
+    width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 12px;
+}
+.hud-bar,.footer-bar{
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
+    background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 12px;
+}
+.title-group h1{
+    font-size: 1.05rem; letter-spacing: 0.1em; color: var(--accent-gold);
+}
+.subtitle{
+    display: block; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--text-muted); margin-top: 2px;
+}
+.stats-group{
+    display: flex; gap: 10px;
+}
+.stat-pill{
+    min-width: 80px;padding: 6px 10px; border-radius: 8px; background: rgba(148,163,184,0.2);
+    text-align: center;
+}
+.stat-label{
+    display: block; font-size: 1rem; font-weight: 700; margin-top: 2px;
+}
+.controls-group{
+    display: flex; gap: 8px;
+}
+button{
+    cursor: pointer; border: 1px solid var(--panel-border); background: rgba(30,44,80,0.9); color: var(--text-main);
+    padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+}
+button:hover{
+    border-color: var(--accent-gold);
+}
+.primary-btn{
+    background: linear-gradient(135deg,#f50e0b, #ffd166); border: none; color: #111827; font-weight: 800; padding: 10px 12px;
+}
+.canvas-wrapper{
+    position:relative; width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--panel-border); background: #0d1730;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+}
+#game-canvas{
+    display: block; width: 100%; height: auto; aspect-ratio: 1/1; cursor: pointer;
+}
+.overlay{
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(6,10,22,0.7); backdrop-filter: blur(4px);
+}
+.overlay.hidden{
+    display: none;
+}
+.overlay-card{
+    max-width: 360px; text-align: center; padding: 26px 28px; border-radius: 14px; background: rgba(15,25,48,1);
+    border: 1px solid rgba(255,209,102,0.5);
+}
+.overlay-kicker{
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; color: var(--accent-gold); margin-bottom: 6px;
+}
+.overlay-card h2{
+    font-size: 1.4rem; margin-bottom: 8px;
+}
+.overlay-card p{
+    font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px;
+}
+.footer-bar{
+    font-size: 0.8rem; color: var(--text-muted);
+}
+#status-text{
+    color: var(--accent-gold);
+}
