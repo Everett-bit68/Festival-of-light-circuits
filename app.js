@@ -57,7 +57,8 @@ const state = {
     totalHouses:0,
     litHouses:0,
     won: false,
-    muted: false
+    muted: false,
+    state: {r:0,c:0}
 };
 const SOUND_FX = {
     ctx: null,
@@ -241,8 +242,30 @@ function render(){
                 ctx.fill();
                 ctx.restore();
             }
+            if (state.selected && state.selected.r === r && state.selected.c === c){
+                ctx.save();
+                ctx.strokeStyle = "#34f5c5";
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6,4]);
+                ctx.beginPath();
+                ctx.roundRect(x + 2, y+2,cellSize - 4, cellSize-4,14);
+                ctx.stroke();
+                ctx.restore();
+            }
         }
     }
+}
+function rotateTile(row,col){
+    if (state.won) return;
+    if (row <0|| row>=state.rows||col<0||col>= state.cols) return;
+    const tile = state.grid[row][col];
+    if (tile.locked || tile.type === "empty") return;
+    tile.rot = (tile.rot + 1) %4;
+    state.moves += 1;
+    SOUND_FX.playRotate();
+    computePower(true);
+    updateHud();
+    render();
 }
 canvas.addEventListener("pointerdown",(e)=>{
     if (state.won) return;
@@ -256,6 +279,7 @@ canvas.addEventListener("pointerdown",(e)=>{
     const col = Math.floor((px-pad)/cellSize);
     const row = Math.floor((py-pad)/cellSize);
     if (row <0|| row>=state.rows||col<0||col>= state.cols) return;
+    state.selected = {r:row,c:col};
     const tile = state.grid[row][col];
     if (tile.locked || tile.type === "empty") return;
     tile.rot = (tile.rot + 1)%4;
@@ -271,4 +295,34 @@ muteBtn.addEventListener("click",()=>{
 });
 resetBtn.addEventListener("click",loadStage);
 replayBtn.addEventListener("click",loadStage);
+window.addEventListener("keydown",(e)=>{
+    const key = e.key.toLowerCase();
+    if (["arrowup","arrowdown","arrowleft","arrowright"," ","enter"].includes(key)){
+        e.preventDefault();
+    }
+    if (key === "arrowup" || key === "w"){
+        state.selected.r = (state.selected.r - 1 + state.rows) % state.rows;
+        render();
+    } else if (key === "arrowdown" || key === "s"){
+        state.selected.r = (state.selected.r + 1) % state.rows;
+        render();
+    } else if (key === "arrowleft" || key === "a"){
+        state.selected.c = (state.selected.c - 1 + state.cols) % state.cols;
+        render();
+    } else if (key === "arrowright" || key === "d"){
+        state.selected.c = (state.selected.c + 1) % state.cols;
+        render();
+    } else if (key === " " || key === "enter"){
+        if (state.won){
+            loadStage();
+        } else {
+            rotateTile(state.selected.r, state.selected.c);
+        }
+    } else if (key === "r"){
+        loadStage();
+    } else if (key === "m"){
+        state.muted = !state.muted;
+        muteBtn.textContent = state.muted ? "Unmute" : "Mute";
+    }
+});
 loadStage();
