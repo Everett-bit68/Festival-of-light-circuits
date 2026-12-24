@@ -1,0 +1,251 @@
+const canvas = document.getElementById("game-canvas");
+const ctx = document.getContext("2d");
+const housesEl = document.getElementById("houses-value");
+const movesEl = document.getElementById("moves-value");
+const statusTextEl = document.getElementById("status-text");
+const overlayEl = document.getElementById("overlay");
+const overlayTextEl = document.getElementById("overlay-text");
+const muteBtn = document.getElementById("mute-btn");
+const resetBtn = document.getElementById("reset-btn");
+const replayBtn = document.getElementById("replay-btn");
+const BASE_PORTS = {
+    empty: [],
+    source: [1],
+    house: [3],
+    straight: [1,3],
+    corner: [0,1],
+    tee: [0,1,3],
+    cross: [0,1,2,3],
+};
+const DIRS = [
+    {dr: -1, dc: 0, opp: 2},
+    {dr:0,dc:1,opp:3},
+    {dr:1,dc:0,opp:0},
+    {dr :0, dc: -1,opp:1}
+];
+const STAGE_1 = [
+
+];
+const state = {
+    grid: [],
+    rows: 4,
+    cols: 4,
+    moves:0,
+    totalHouses:0,
+    litHouses:0,
+    won: false,
+    muted: false
+};
+const SOUND_FX = {
+    ctx: null,
+    ensureContext(){
+        if (state.muted) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!this.ctx) this.ctx = new AudioCtx();
+        if (this.ctx.state = "suspended") this.ctx.resume().catch(()=>{});
+        return this.ctx;
+    },
+    playTone(freq,duration = 0.1,type="sine",gainVal = 0.08){
+        const ac = this.ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq,now);
+        gain.gain.setValueAtTime(0.0001,now);
+        gain.gain.linearRampToValueAtTime(gainVal,now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001,now+duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+    },
+    playRotate(){
+        this.playTone(320,0.06,"triangle",0.06);
+    },
+    playHouseLit(count){
+        this.playTone(523.25 + count * 120, 0.25,"sine",0.1);
+    },
+    playWin(){
+        [523.25,659.25,784,1046.5].forEach((f,i)=>{
+            setTimeout(()=> this.playTone(f,0.3,"triangle",0.09),i* 90);
+        });
+    }
+};
+function getPorts(tile){
+    return (BASE_PORTS[tile.type] || []).map(p=>(p+tile.rot)%4);
+}
+function loadStage(){
+    state.grid = STAGE_1.map(row => row.map(cell=>({...cell, powered: false})));
+    state.rows = state.grid.length;
+    state.cols = state.grid[0].length;
+    state.moves = 0;
+    state.won = false;
+    state.totalHouses = state.grid.flat().filter(t=>t.type === "house").length;
+    overlayEl.classList.add("hidden");
+    computePower(false);
+    updateHud();
+    render();
+}
+function computePower(playAudio = true){
+    const prevLit = state.litHouses;
+    const queue = [];
+    for (let r = 0; r < state.rows; r++){
+        for (let c = 0; c < state.cols; c++){
+            const tile = state.grid[r][c];
+            tile.powered = false;
+            if (tile.type === "source"){
+                tile.powered = true;
+                queue.push({r,c});
+            }
+        }
+    }
+    while (queue.length > 0 ){
+        const {r,c} = queue.shift();
+        const curr = state.grid[r][c];
+        const currPorts = getPorts(curr);
+        for (const dirIndex of currPorts){
+            const d = DIRS[dirIndex];
+            const nr = r + d.dr;
+            const nc = c + d.dc;
+            if (nr < 0|| nr >= state.rows || nc < 0 || nc >= state.cols) continue;
+            const next = state.grid[nr][nc];
+            if (next.powered) continue;
+            const nextPorts = getPorts(next);
+            if (nextPorts.includes(d.opp)){
+                next.powered = true;
+                queue.push({ r:nr,c:nc});
+            }
+        }
+    }
+    state.litHouses === state.grid.flat().filter(t=>t.type === "house" && t.powered).length;
+    if (playAudio && state.litHouses > prevLit){
+        SOUND_FX.playHouseLit(state.litHouses);
+    }
+    if (state.litHouses === state.totalHouses && state.totalHouses > 0 && !state.won){
+        state.won = true;
+        statusTextEl.textContent = "All houses lit!";
+        overlayTextEl.textContent = `You connected the village in ${state.moves} moves`;
+        overlayEl.classList.remove("hidden");
+        if (playAudio) SOUND_FX.playWin();
+    } else if (state.litHouses >0){
+        statusTextEl.textContent = `${state.litHouses} of ${state.totalHouses} houses lit`;
+    } else {
+        statusTextEl.textContent = "Waiting for power...";
+    }
+}
+function updateHud(){
+    housesEl.textContent = `${state.litHouses} / ${state.totalHouses}`;
+    movesEl.textContent = `${state.moves}`;
+}
+function render(){
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+    const pad = 40;
+    const gridSize = canvas.width - pad * 2;
+    const cellSize = gridSize / state.cols;
+    for (let r =0; r< state.rows; r++){
+        for (let c=0; c<state.cols; c++){
+            const tile = state.grid[r][c];
+            const x = pad + c * cellSize;
+            const y = pad + r * cellSize;
+            const cx = x + cellSize /2;
+            const cy = y + cellSize/2;
+            ctx.fillStyle = tile.locked?"#111b36" : "#162447";
+            ctx.strokeStyle = tile.powered ? "rgba(255,209,102,0.4)" : "rgba(148,163,184,0.2)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x + 4, y + 4, cellSize - 8, cellSize - 8,12);
+            ctx.fill();
+            ctx.stroke();
+            const ports = getPorts(tile);
+            if (ports.length >0 && tile.type !== "empty"){
+                ctx.save();
+                ctx.strokeStyle = tile.powered ? "#ffd166" : "#475569";
+                ctx.lineWidth = 10;
+                ctx.lineCap = "round";
+                if (tile.powered){
+                    ctx.shadowColor = "#ffd166";
+                    ctx.shadowBlur = 14;
+                }
+                for (const p of ports){
+                    ctx.beginPath();
+                    ctx.moveTo(cx,cy);
+                    if (p === 0) ctx.lineTo(cx,y+10);
+                    if (p === 1) ctx.lineTo(x + cellSize - 10, cy);
+                    if (p === 2) ctx.lineTo(cx,y + cellSize - 10);
+                    if (p === 3) ctx.lineTo(x + 10, cy);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = tile.powered ? "#fff3c4" : "#64748b";
+                ctx.beginPath();
+                ctx.arc(cx,cy,8,0,Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            if (tile.type === "source"){
+                ctx.save();
+                ctx.fillStyle = "#34f5c5";
+                ctx.shadowColor = "#34f5c5";
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.arc(cx,cy,18,0,Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#062c22";
+                ctx.font = "bold 11px sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("PWR",cx,cy);
+                ctx.restore();
+            }
+            if (tile.type === "house"){
+                ctx.save();
+                ctx.fillStyle = tile.powered ? "#ffd166" : "#334155";
+                if (tile.powered){
+                    ctx.shadowColor = "#ffd166";
+                    ctx.shadowBlur = 20;
+                }
+                ctx.beginPath();
+                ctx.moveTo(cx,cy-22);
+                ctx.lineTo(cx + 22,cy-2);
+                ctx.lineTo(cx + 16, cy-2);
+                ctx.lineTo(cx + 16, cy + 20);
+                ctx.lineTo(cx - 16, cy + 20);
+                ctx.lineTo(cx - 16, cy-2);
+                ctx.lineTo(cx -22, cy -2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+    }
+}
+canvas.addEventListener("pointerdown",(e)=>{
+    if (state.won) return;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.width / rect.height;
+    const px = (e.clientX - rect.left) * scaleX;
+    const py = (e.clientY - rect.top) * scaleY;
+    const pad = 40;
+    const cellSize = (canvas.width - pad * 2)/state.cols;
+    const col = Math.floor((px-pad)/cellSize);
+    const row = Math.floor((py-pad)/cellSize);
+    if (row <0|| row>=state.rows||col<0||col>= state.cols) return;
+    const tile = state.grid[row][col];
+    if (tile.locked || tile.type === "empty") return;
+    tile.rot = (tile.rot + 1)%4;
+    state.moves += 1;
+    SOUND_FX.playRotate();
+    computePower(true);
+    updateHud();
+    render();
+});
+muteBtn.addEventListener("click",()=>{
+    state.muted = !state.muted;
+    muteBtn.textContent = state.muted ? "Unmute" : "Mute";
+});
+resetBtn.addEventListener("click",loadStage);
+replayBtn.addEventListener("click",loadStage);
+loadStage();
