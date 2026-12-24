@@ -1,5 +1,5 @@
 const canvas = document.getElementById("game-canvas");
-const ctx = document.getContext("2d");
+const ctx = canvas.getContext("2d");
 const housesEl = document.getElementById("houses-value");
 const movesEl = document.getElementById("moves-value");
 const statusTextEl = document.getElementById("status-text");
@@ -25,27 +25,27 @@ const DIRS = [
 ];
 const STAGE_1 = [
     [
-        {type: "source",rot:1, locked: true},
-        {type: "empty",rot: 0, locked: true},
-        {type: "corner", rot:2, locked: false},
-        {type: "house", rot: 2,locked: true}
+        {type: "source",rot:0, locked: true},
+        {type: "tee",rot: 0, locked: false},
+        {type: "corner", rot:1, locked: false},
+        {type: "house", rot: 0,locked: true}
     ],
     [
-        {type: "corner", rot: 1,locked: false},
-        {type: "straight",rot: 0,locked: false},
+        {type: "corner", rot: 0,locked: false},
+        {type: "straight",rot: 1,locked: false},
         {type: "tee",rot:0, locked:false},
         {type: "empty",rot: 0, locked: true}
     ],
     [
         {type: "empty",rot:0, locked: true},
-        {type: "empty",rot:1, locked: true},
-        {type: "straight",rot: 1,locked: false},
+        {type: "corner",rot:0, locked: true},
+        {type: "tee",rot: 0,locked: false},
         {type: "empty",rot:0, locked: true}
     ],
     [
         {type: "empty",rot:0, locked: true},
         {type: "empty",rot:0,locked: true},
-        {type: "corner",rot:3, locked: false},
+        {type: "corner",rot:0, locked: false},
         {type: "house",rot: 0,locked: true}
     ]
 ];
@@ -66,7 +66,7 @@ const SOUND_FX = {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
         if (!this.ctx) this.ctx = new AudioCtx();
-        if (this.ctx.state = "suspended") this.ctx.resume().catch(()=>{});
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(()=>{});
         return this.ctx;
     },
     playTone(freq,duration = 0.1,type="sine",gainVal = 0.08){
@@ -143,7 +143,7 @@ function computePower(playAudio = true){
             }
         }
     }
-    state.litHouses === state.grid.flat().filter(t=>t.type === "house" && t.powered).length;
+    state.litHouses = state.grid.flat().filter(t=>t.type === "house" && t.powered).length;
     if (playAudio && state.litHouses > prevLit){
         SOUND_FX.playHouseLit(state.litHouses);
     }
@@ -248,7 +248,7 @@ canvas.addEventListener("pointerdown",(e)=>{
     if (state.won) return;
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.width / rect.height;
+    const scaleY = canvas.height / rect.height;
     const px = (e.clientX - rect.left) * scaleX;
     const py = (e.clientY - rect.top) * scaleY;
     const pad = 40;
