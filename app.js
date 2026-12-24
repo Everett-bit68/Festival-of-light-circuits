@@ -255,6 +255,9 @@ function render(){
                 ctx.stroke();
                 ctx.restore();
             }
+            if (tile.powered){
+                drawPowerPulses(x,y,cellSize,cx,cy,ports);
+            }
         }
     }
 }
@@ -354,4 +357,3 @@ window.addEventListener("keydown",(e)=>{
         muteBtn.textContent = state.muted ? "Unmute" : "Mute";
     }
 });
-loadStage();
