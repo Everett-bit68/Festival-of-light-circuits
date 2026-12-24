@@ -98,6 +98,8 @@ const SOUND_FX = {
         });
     }
 };
+let pulsePhase = 0;
+let lastTime = performance.now();
 function getPorts(tile){
     return (BASE_PORTS[tile.type] || []).map(p=>(p+tile.rot)%4);
 }
@@ -268,6 +270,34 @@ function rotateTile(row,col){
     updateHud();
     render();
 }
+function drawPowerPulses(x,y,cellSize,cx,cy,ports){
+    const offset = ((pulsePhase % 1)*(cellSize/2-12));
+    ctx.save();
+    ctx.fillStyle = "#fff8dc";
+    ctx.shadowColor = "#ffd166";
+    ctx.shadowBlur = 10;
+    for (const p of ports){
+        let px = cx;
+        let py = cy;
+        if (p === 0) py = cy - offset;
+        if (p === 1) px = cx + offset;
+        if (p === 2) py = cy + offset;
+        if (p === 3) px = cx - offset;
+        ctx.beginPath();
+        ctx.arc(px,py,3.5,0,Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+function loop(now){
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+    pulsePhase += dt * 1.4;
+    render();
+    requestAnimationFrame(loop);
+}
+loadStage();
+requestAnimationFrame(loop);
 canvas.addEventListener("pointerdown",(e)=>{
     if (state.won) return;
     const rect = canvas.getBoundingClientRect();
