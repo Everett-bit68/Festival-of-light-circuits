@@ -24,7 +24,30 @@ const DIRS = [
     {dr :0, dc: -1,opp:1}
 ];
 const STAGE_1 = [
-
+    [
+        {type: "source",rot:1, locked: true},
+        {type: "empty",rot: 0, locked: true},
+        {type: "corner", rot:2, locked: false},
+        {type: "house", rot: 2,locked: true}
+    ],
+    [
+        {type: "corner", rot: 1,locked: false},
+        {type: "straight",rot: 0,locked: false},
+        {type: "tee",rot:0, locked:false},
+        {type: "empty",rot: 0, locked: true}
+    ],
+    [
+        {type: "empty",rot:0, locked: true},
+        {type: "empty",rot:1, locked: true},
+        {type: "straight",rot: 1,locked: false},
+        {type: "empty",rot:0, locked: true}
+    ],
+    [
+        {type: "empty",rot:0, locked: true},
+        {type: "empty",rot:0,locked: true},
+        {type: "corner",rot:3, locked: false},
+        {type: "house",rot: 0,locked: true}
+    ]
 ];
 const state = {
     grid: [],
