@@ -58,7 +58,7 @@ const state = {
     litHouses:0,
     won: false,
     muted: false,
-    state: {r:0,c:0}
+    selected: {r:0,c:0}
 };
 const SOUND_FX = {
     ctx: null,
@@ -107,6 +107,7 @@ function loadStage(){
     state.cols = state.grid[0].length;
     state.moves = 0;
     state.won = false;
+    state.selected = {r:0,c:0};
     state.totalHouses = state.grid.flat().filter(t=>t.type === "house").length;
     overlayEl.classList.add("hidden");
     computePower(false);
@@ -281,13 +282,11 @@ canvas.addEventListener("pointerdown",(e)=>{
     if (row <0|| row>=state.rows||col<0||col>= state.cols) return;
     state.selected = {r:row,c:col};
     const tile = state.grid[row][col];
-    if (tile.locked || tile.type === "empty") return;
-    tile.rot = (tile.rot + 1)%4;
-    state.moves += 1;
-    SOUND_FX.playRotate();
-    computePower(true);
-    updateHud();
-    render();
+    if (tile.locked || tile.type === "empty"){
+        render();
+        return;
+    }
+    rotateTile(row,col);
 });
 muteBtn.addEventListener("click",()=>{
     state.muted = !state.muted;
