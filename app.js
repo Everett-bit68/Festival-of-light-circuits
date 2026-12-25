@@ -387,7 +387,7 @@ canvas.addEventListener("pointerdown",(e)=>{
         render();
         return;
     }
-    rotateTile(row,col);
+    rotateTile(cell.row,cell.col);
 });
 muteBtn.addEventListener("click",()=>{
     state.muted = !state.muted;
