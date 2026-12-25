@@ -38,7 +38,7 @@ const STAGE_1 = [
     ],
     [
         {type: "empty",rot:0, locked: true},
-        {type: "corner",rot:0, locked: true},
+        {type: "corner",rot:0, locked: false},
         {type: "tee",rot: 0,locked: false},
         {type: "empty",rot:0, locked: true}
     ],
