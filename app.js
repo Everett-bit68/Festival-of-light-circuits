@@ -349,7 +349,7 @@ function getCellFromPointer(e){
     return {row,col};
 }
 function drawLockIndicator(x,y,cellSize,tile){
-    if (!tile.locked) return;
+    if (!tile.locked || tile.type === "source" || tile.type === "house") return;
     const pad = 10;
     const bx = x + cellSize - pad -12;
     const by = y + pad;
@@ -373,7 +373,6 @@ function loop(now){
     const dt = (now - lastTime) / 1000;
     lastTime = now;
     pulsePhase += dt * 1.4;
-    drawPowerPulses();
     render();
     requestAnimationFrame(loop);
 }
