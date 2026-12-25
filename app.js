@@ -58,7 +58,8 @@ const state = {
     litHouses:0,
     won: false,
     muted: false,
-    selected: {r:0,c:0}
+    selected: {r:0,c:0},
+    history: []
 };
 const SOUND_FX = {
     ctx: null,
@@ -98,6 +99,7 @@ const SOUND_FX = {
         });
     }
 };
+const undoBtn = document.getElementById("undo-btn");
 let pulsePhase = 0;
 let lastTime = performance.now();
 function getPorts(tile){
@@ -111,6 +113,8 @@ function loadStage(){
     state.won = false;
     state.selected = {r:0,c:0};
     state.totalHouses = state.grid.flat().filter(t=>t.type === "house").length;
+    state.history = [];
+    syncUndoButton();
     overlayEl.classList.add("hidden");
     computePower(false);
     updateHud();
@@ -266,6 +270,7 @@ function rotateTile(row,col){
     if (row <0|| row>=state.rows||col<0||col>= state.cols) return;
     const tile = state.grid[row][col];
     if (tile.locked || tile.type === "empty") return;
+    state.history.push({r:row,c:col,prevRot:tile.rot});
     tile.rot = (tile.rot + 1) %4;
     state.moves += 1;
     SOUND_FX.playRotate();
@@ -291,6 +296,27 @@ function drawPowerPulses(x,y,cellSize,cx,cy,ports){
         ctx.fill();
     }
     ctx.restore();
+}
+function syncUndoButton(){
+    if (!undoBtn) return;
+    undoBtn.disabled = state.history.length === 0;
+}
+function undoMove(){
+    if (state.history.length === 0) return;
+    const last = state.history.pop();
+    const tile = state.grid[last.r][last.c];
+    tile.rot = last.prevRot;
+    state.moves = Math.max(0, state.moves -1);
+    if (state.won){
+        state.won = false;
+        overlayEl.classList.add("hidden");
+    }
+    state.selected = {r: last.r, c: last.c};
+    SOUND_FX.playRotate();
+    computePower(false);
+    updateHud();
+    syncUndoButton();
+    render();
 }
 function loop(now){
     const dt = (now - lastTime) / 1000;
@@ -327,6 +353,7 @@ muteBtn.addEventListener("click",()=>{
 });
 resetBtn.addEventListener("click",loadStage);
 replayBtn.addEventListener("click",loadStage);
+undoBtn.addEventListener("click",undoMove);
 window.addEventListener("keydown",(e)=>{
     const key = e.key.toLowerCase();
     if (["arrowup","arrowdown","arrowleft","arrowright"," ","enter"].includes(key)){
@@ -355,5 +382,7 @@ window.addEventListener("keydown",(e)=>{
     } else if (key === "m"){
         state.muted = !state.muted;
         muteBtn.textContent = state.muted ? "Unmute" : "Mute";
+    } else if (key === "z"){
+        undoMove();
     }
 });
