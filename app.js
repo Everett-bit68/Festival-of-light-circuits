@@ -251,6 +251,7 @@ function render(){
                 ctx.fill();
                 ctx.restore();
             }
+            drawLockIndicator(x,y,cellSize,tile);
             if (state.selected && state.selected.r === r && state.selected.c === c){
                 ctx.save();
                 ctx.strokeStyle = "#34f5c5";
@@ -347,10 +348,32 @@ function getCellFromPointer(e){
     }
     return {row,col};
 }
+function drawLockIndicator(x,y,cellSize,tile){
+    if (!tile.locked) return;
+    const pad = 10;
+    const bx = x + cellSize - pad -12;
+    const by = y + pad;
+    ctx.save();
+    ctx.fillStyle = "rgba(11,19,43,0.9)";
+    ctx.beginPath();
+    ctx.roundRect(bx-2,by-1,16,17,4);
+    ctx.fill();
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(bx + 6,by+5,3.5,Math.PI,0);
+    ctx.stroke();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.beginPath();
+    ctx.roundRect(bx + 1.5,by+5.5,9,7.5,2);
+    ctx.fill();
+    ctx.restore();
+}
 function loop(now){
     const dt = (now - lastTime) / 1000;
     lastTime = now;
     pulsePhase += dt * 1.4;
+    drawPowerPulses();
     render();
     requestAnimationFrame(loop);
 }
