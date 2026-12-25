@@ -276,6 +276,7 @@ function rotateTile(row,col){
     SOUND_FX.playRotate();
     computePower(true);
     updateHud();
+    syncUndoButton();
     render();
 }
 function drawPowerPulses(x,y,cellSize,cx,cy,ports){
