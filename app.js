@@ -59,6 +59,7 @@ const state = {
     won: false,
     muted: false,
     selected: {r:0,c:0},
+    hovered: null,
     history: []
 };
 const SOUND_FX = {
@@ -112,6 +113,7 @@ function loadStage(){
     state.moves = 0;
     state.won = false;
     state.selected = {r:0,c:0};
+    state.hovered = null;
     state.totalHouses = state.grid.flat().filter(t=>t.type === "house").length;
     state.history = [];
     syncUndoButton();
@@ -262,6 +264,17 @@ function render(){
             if (tile.powered){
                 drawPowerPulses(x,y,cellSize,cx,cy,ports);
             }
+            const isHovered = state.hovered && state.hovered.r === r && state.hovered.c === c;
+            if (isHovered && !state.won){
+                const rotatable = !tile.locked && tile.type !== "empty";
+                ctx.save();
+                ctx.strokeStyle = rotatable ? "rgba(255,209,102,0.75)" : "rgba(148,163,184,0.25)";
+                ctx.lineWidth = rotatable ? 2.5 : 1.5;
+                ctx.beginPath();
+                ctx.roundRect(x+3,y+3,cellSize - 6, cellSize - 6, 13);
+                ctx.stroke();
+                ctx.restore();
+            }
         }
     }
 }
@@ -319,6 +332,21 @@ function undoMove(){
     syncUndoButton();
     render();
 }
+function getCellFromPointer(e){
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const px = (e.clientX - rect.left) * scaleX;
+    const py = (e.clientY - rect.top) * scaleY;
+    const pad = 40;
+    const cellSize = (canvas.width - pad * 2) / state.cols;
+    const col = Math.floor((px-pad)/cellSize);
+    const row = Math.floor((py-pad)/cellSize);
+    if (row < 0 || row >= state.rows || col < 0 || col >= state.cols){
+        return null;
+    }
+    return {row,col};
+}
 function loop(now){
     const dt = (now - lastTime) / 1000;
     lastTime = now;
@@ -328,20 +356,33 @@ function loop(now){
 }
 loadStage();
 requestAnimationFrame(loop);
+canvas.addEventListener("pointermove",(e)=>{
+    if (state.won){
+        state.hovered = null;
+        canvas.style.cursor = "default";
+        return;
+    }
+    const cell = getCellFromPointer(e);
+    if (!cell){
+        state.hovered = null;
+        canvas.style.cursor = "default";
+        return;
+    }
+    state.hovered = {r: cell.row, c: cell.col};
+    const tile = state.grid[cell.row][cell.col];
+    const rotatable = !tile.locked && tile.type !== "empty";
+    canvas.style.cursor = rotatable ? "pointer" : "default";
+});
+canvas.addEventListener("pointerleave",(e)=>{
+    state.hovered = null;
+    canvas.style.cursor = "default";
+});
 canvas.addEventListener("pointerdown",(e)=>{
     if (state.won) return;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const px = (e.clientX - rect.left) * scaleX;
-    const py = (e.clientY - rect.top) * scaleY;
-    const pad = 40;
-    const cellSize = (canvas.width - pad * 2)/state.cols;
-    const col = Math.floor((px-pad)/cellSize);
-    const row = Math.floor((py-pad)/cellSize);
-    if (row <0|| row>=state.rows||col<0||col>= state.cols) return;
-    state.selected = {r:row,c:col};
-    const tile = state.grid[row][col];
+    const cell = getCellFromPointer(e);
+    if (!cell) return;
+    state.selected = {r: cell.row, c: cell.col};
+    const tile = state.grid[cell.row][cell.col];
     if (tile.locked || tile.type === "empty"){
         render();
         return;
