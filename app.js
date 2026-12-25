@@ -278,13 +278,13 @@ function render(){
         }
     }
 }
-function rotateTile(row,col){
+function rotateTile(row,col, dir = 1){
     if (state.won) return;
     if (row <0|| row>=state.rows||col<0||col>= state.cols) return;
     const tile = state.grid[row][col];
     if (tile.locked || tile.type === "empty") return;
     state.history.push({r:row,c:col,prevRot:tile.rot});
-    tile.rot = (tile.rot + 1) %4;
+    tile.rot = (tile.rot + dir + 4) %4;
     state.moves += 1;
     SOUND_FX.playRotate();
     computePower(true);
@@ -378,6 +378,7 @@ canvas.addEventListener("pointerleave",(e)=>{
     canvas.style.cursor = "default";
 });
 canvas.addEventListener("pointerdown",(e)=>{
+    if (e.button !== 0) return;
     if (state.won) return;
     const cell = getCellFromPointer(e);
     if (!cell) return;
@@ -388,6 +389,19 @@ canvas.addEventListener("pointerdown",(e)=>{
         return;
     }
     rotateTile(cell.row,cell.col);
+});
+canvas.addEventListener("contextmenu",(e)=>{
+    e.preventDefault();
+    if (state.won) return;
+    const cell = getCellFromPointer(e);
+    if (!cell) return;
+    state.selected = {r:cell.row, c: cell.col};
+    const tile = state.grid[cell.row][cell.col];
+    if (tile.locked || tile.type === "empty"){
+        render();
+        return;
+    }
+    rotateTile(cell.row, cell.col, -1);
 });
 muteBtn.addEventListener("click",()=>{
     state.muted = !state.muted;
