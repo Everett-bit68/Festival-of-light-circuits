@@ -93,6 +93,7 @@ const state = {
     won: false,
     muted: false,
     fxEnabled: true,
+    stageIndex: 0,
     selected: {r:0,c:0},
     hovered: null,
     history: []
@@ -143,22 +144,6 @@ let pulsePhase = 0;
 let lastTime = performance.now();
 function getPorts(tile){
     return (BASE_PORTS[tile.type] || []).map(p=>(p+tile.rot)%4);
-}
-function loadStage(){
-    state.grid = STAGE_1.map(row => row.map(cell=>({...cell, powered: false})));
-    state.rows = state.grid.length;
-    state.cols = state.grid[0].length;
-    state.moves = 0;
-    state.won = false;
-    state.selected = {r:0,c:0};
-    state.hovered = null;
-    state.totalHouses = state.grid.flat().filter(t=>t.type === "house").length;
-    state.history = [];
-    syncUndoButton();
-    overlayEl.classList.add("hidden");
-    computePower(false);
-    updateHud();
-    render();
 }
 function computePower(playAudio = true){
     const prevLit = state.litHouses;
@@ -424,7 +409,7 @@ function loadStage(index = state.stageIndex){
     const safeIndex = Math.max(0, Math.min(index,STAGES.length - 1));
     state.stageIndex = safeIndex;
     const stage = STAGES[safeIndex];
-    state.grid = stage.grid.map(row => row,map(cell =>({ ...cell, powered: false})));
+    state.grid = stage.grid.map(row => row.map(cell =>({ ...cell, powered: false})));
     state.rows = state.grid.length;
     state.cols = state.grid[0].length;
     state.moves = 0;
@@ -502,7 +487,10 @@ muteBtn.addEventListener("click",()=>{
     muteBtn.textContent = state.muted ? "Unmute" : "Mute";
 });
 resetBtn.addEventListener("click",()=> loadStage(state.stageIndex));
-replayBtn.addEventListener("click",() => loadStage(state.stageIndex + 1));
+replayBtn.addEventListener("click",() => loadStage(state.stageIndex));
+if (nextStageBtn){
+    nextStageBtn.addEventListener("click",()=>loadStage(state.stageIndex + 1));
+}
 undoBtn.addEventListener("click",undoMove);
 if (fxBtn) fxBtn.addEventListener("click",toggleFx);
 window.addEventListener("keydown",(e)=>{
