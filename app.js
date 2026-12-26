@@ -58,26 +58,26 @@ const STAGES = [
         grid:[
             [
                 {type: "empty", rot: 0, locked: true},
-                {type: "corner", rot: 1, locked: false},
+                {type: "corner", rot: 0, locked: false},
                 {type: "straight", rot: 0, locked: false},
-                {type: "house", rot: 2, locked: true},
+                {type: "house", rot: 3, locked: true},
             ],
             [
                 {type: "source", rot:0,locked:true},
-                {type: "tee", rot:2, locked: false},
-                {type: "corner", rot: 3, locked: false},
+                {type: "tee", rot:1, locked: false},
+                {type: "corner", rot: 0, locked: false},
                 {type: "straight",rot: 0, locked: false}
             ],
             [
                 {type: "empty", rot:0, locked: true},
-                {type: "corner", rot: 0, locked: false},
-                {type: "tee", rot: 1, locked: false},
+                {type: "corner", rot: 1, locked: false},
+                {type: "tee", rot: 3, locked: false},
                 {type: "corner", rot: 3, locked: false}
             ],
             [
                 {type: "empty", rot:0, locked: true},
                 {type: "empty", rot: 0, locked: true},
-                {type: "house", rot: 0, locked: true},
+                {type: "house", rot: 1, locked: true},
                 {type: "empty", rot: 0, locked: true}
             ]
         ]
