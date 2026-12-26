@@ -23,31 +23,65 @@ const DIRS = [
     {dr:1,dc:0,opp:0},
     {dr :0, dc: -1,opp:1}
 ];
-const STAGE_1 = [
-    [
-        {type: "source",rot:0, locked: true},
-        {type: "tee",rot: 0, locked: false},
-        {type: "corner", rot:1, locked: false},
-        {type: "house", rot: 0,locked: true}
-    ],
-    [
-        {type: "corner", rot: 0,locked: false},
-        {type: "straight",rot: 1,locked: false},
-        {type: "tee",rot:0, locked:false},
-        {type: "empty",rot: 0, locked: true}
-    ],
-    [
-        {type: "empty",rot:0, locked: true},
-        {type: "corner",rot:0, locked: false},
-        {type: "tee",rot: 0,locked: false},
-        {type: "empty",rot:0, locked: true}
-    ],
-    [
-        {type: "empty",rot:0, locked: true},
-        {type: "empty",rot:0,locked: true},
-        {type: "corner",rot:0, locked: false},
-        {type: "house",rot: 0,locked: true}
-    ]
+const STAGES = [
+    {
+        name: "STAGE 01",
+        grid: [
+            [
+                {type: "source",rot:0, locked: true},
+                {type: "tee",rot: 0, locked: false},
+                {type: "corner", rot:1, locked: false},
+                {type: "house", rot: 0,locked: true}
+            ],
+            [
+                {type: "corner", rot: 0,locked: false},
+                {type: "straight",rot: 1,locked: false},
+                {type: "tee",rot:0, locked:false},
+                {type: "empty",rot: 0, locked: true}
+            ],
+            [
+                {type: "empty",rot:0, locked: true},
+                {type: "corner",rot:0, locked: false},
+                {type: "tee",rot: 0,locked: false},
+                {type: "empty",rot:0, locked: true}
+            ],
+            [
+                {type: "empty",rot:0, locked: true},
+                {type: "empty",rot:0,locked: true},
+                {type: "corner",rot:0, locked: false},
+                {type: "house",rot: 0,locked: true}
+            ]
+        ]
+    },
+    {
+        name: "STAGE 02",
+        grid:[
+            [
+                {type: "empty", rot: 0, locked: true},
+                {type: "corner", rot: 1, locked: false},
+                {type: "straight", rot: 0, locked: false},
+                {type: "house", rot: 2, locked: true},
+            ],
+            [
+                {type: "source", rot:0,locked:true},
+                {type: "tee", rot:2, locked: false},
+                {type: "corner", rot: 3, locked: false},
+                {type: "straight",rot: 0, locked: false}
+            ],
+            [
+                {type: "empty", rot:0, locked: true},
+                {type: "corner", rot: 0, locked: false},
+                {type: "tee", rot: 1, locked: false},
+                {type: "corner", rot: 3, locked: false}
+            ],
+            [
+                {type: "empty", rot:0, locked: true},
+                {type: "empty", rot: 0, locked: true},
+                {type: "house", rot: 0, locked: true},
+                {type: "empty", rot: 0, locked: true}
+            ]
+        ]
+    }
 ];
 const state = {
     grid: [],
@@ -103,6 +137,8 @@ const SOUND_FX = {
 };
 const undoBtn = document.getElementById("undo-btn");
 const fxBtn = document.getElementById("fx-btn");
+const subtitleEl = document.querySelector(".subtitle");
+const nextStageBtn = document.getElementById("next-stage-btn");
 let pulsePhase = 0;
 let lastTime = performance.now();
 function getPorts(tile){
@@ -154,6 +190,10 @@ function computePower(playAudio = true){
                 queue.push({ r:nr,c:nc});
             }
         }
+    }
+    if (nextStageBtn){
+        const hasNext = state.stageIndex < STAGES.length -1;
+        nextStageBtn.classList.toggle("hidden", !hasNext);
     }
     state.litHouses = state.grid.flat().filter(t=>t.type === "house" && t.powered).length;
     if (playAudio && state.litHouses > prevLit){
@@ -380,6 +420,27 @@ function toggleFx(){
     }
     render();
 }
+function loadStage(index = state.stageIndex){
+    const safeIndex = Math.max(0, Math.min(index,STAGES.length - 1));
+    state.stageIndex = safeIndex;
+    const stage = STAGES[safeIndex];
+    state.grid = stage.grid.map(row => row,map(cell =>({ ...cell, powered: false})));
+    state.rows = state.grid.length;
+    state.cols = state.grid[0].length;
+    state.moves = 0;
+    state.won = false;
+    state.selected = {r:0, c:0};
+    state.hovered = null;
+    state.totalHouses = state.grid.flat().filter(t => t.type === "house").length;
+    state.history = [];
+    if (subtitleEl) subtitleEl.textContent = `CIRCUIT PUZZLE | ${stage.name}`;
+    if (nextStageBtn) nextStageBtn.classList.add("hidden");
+    syncUndoButton();
+    overlayEl.classList.add("hidden");
+    computePower(false);
+    updateHud();
+    render();
+}
 function loop(now){
     const dt = (now - lastTime) / 1000;
     lastTime = now;
@@ -440,8 +501,8 @@ muteBtn.addEventListener("click",()=>{
     state.muted = !state.muted;
     muteBtn.textContent = state.muted ? "Unmute" : "Mute";
 });
-resetBtn.addEventListener("click",loadStage);
-replayBtn.addEventListener("click",loadStage);
+resetBtn.addEventListener("click",()=> loadStage(state.stageIndex));
+replayBtn.addEventListener("click",() => loadStage(state.stageIndex + 1));
 undoBtn.addEventListener("click",undoMove);
 if (fxBtn) fxBtn.addEventListener("click",toggleFx);
 window.addEventListener("keydown",(e)=>{
