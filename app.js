@@ -58,6 +58,7 @@ const state = {
     litHouses:0,
     won: false,
     muted: false,
+    fxEnabled: true,
     selected: {r:0,c:0},
     hovered: null,
     history: []
@@ -101,6 +102,7 @@ const SOUND_FX = {
     }
 };
 const undoBtn = document.getElementById("undo-btn");
+const fxBtn = document.getElementById("fx-btn");
 let pulsePhase = 0;
 let lastTime = performance.now();
 function getPorts(tile){
@@ -198,7 +200,7 @@ function render(){
                 ctx.strokeStyle = tile.powered ? "#ffd166" : "#475569";
                 ctx.lineWidth = 10;
                 ctx.lineCap = "round";
-                if (tile.powered){
+                if (tile.powered && state.fxEnabled){
                     ctx.shadowColor = "#ffd166";
                     ctx.shadowBlur = 14;
                 }
@@ -220,8 +222,10 @@ function render(){
             if (tile.type === "source"){
                 ctx.save();
                 ctx.fillStyle = "#34f5c5";
-                ctx.shadowColor = "#34f5c5";
-                ctx.shadowBlur = 18;
+                if (state.fxEnabled){
+                    ctx.shadowColor = "#34f5c5";
+                    ctx.shadowBlur = 18;
+                }
                 ctx.beginPath();
                 ctx.arc(cx,cy,18,0,Math.PI * 2);
                 ctx.fill();
@@ -235,7 +239,7 @@ function render(){
             if (tile.type === "house"){
                 ctx.save();
                 ctx.fillStyle = tile.powered ? "#ffd166" : "#334155";
-                if (tile.powered){
+                if (tile.powered && state.fxEnabled){
                     ctx.shadowColor = "#ffd166";
                     ctx.shadowBlur = 20;
                 }
@@ -262,7 +266,7 @@ function render(){
                 ctx.stroke();
                 ctx.restore();
             }
-            if (tile.powered){
+            if (tile.powered && state.fxEnabled){
                 drawPowerPulses(x,y,cellSize,cx,cy,ports);
             }
             const isHovered = state.hovered && state.hovered.r === r && state.hovered.c === c;
@@ -369,6 +373,13 @@ function drawLockIndicator(x,y,cellSize,tile){
     ctx.fill();
     ctx.restore();
 }
+function toggleFx(){
+    state.fxEnabled = !state.fxEnabled;
+    if (fxBtn){
+        fxBtn.textContent = state.fxEnabled ? "FX : On" : "FX: Off";
+    }
+    render();
+}
 function loop(now){
     const dt = (now - lastTime) / 1000;
     lastTime = now;
@@ -432,6 +443,7 @@ muteBtn.addEventListener("click",()=>{
 resetBtn.addEventListener("click",loadStage);
 replayBtn.addEventListener("click",loadStage);
 undoBtn.addEventListener("click",undoMove);
+if (fxBtn) fxBtn.addEventListener("click",toggleFx);
 window.addEventListener("keydown",(e)=>{
     const key = e.key.toLowerCase();
     if (["arrowup","arrowdown","arrowleft","arrowright"," ","enter"].includes(key)){
@@ -462,5 +474,7 @@ window.addEventListener("keydown",(e)=>{
         muteBtn.textContent = state.muted ? "Unmute" : "Mute";
     } else if (key === "z"){
         undoMove();
+    } else if (key === "f"){
+        toggleFx();
     }
 });
