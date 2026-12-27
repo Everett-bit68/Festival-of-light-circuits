@@ -86,7 +86,7 @@ const STAGES = [
     },
     {
         name: "STAGE 03",
-        par: 14,
+        par: 18,
         grid:[
             [
                 {type: "empty", rot: 0, locked: true},
@@ -143,7 +143,8 @@ const state = {
     selected: {r:0,c:0},
     hovered: null,
     history: [],
-    invalidShake: null
+    invalidShake: null,
+    winBurst: null
 };
 const SOUND_FX = {
     ctx: null,
@@ -399,6 +400,7 @@ function render(){
             ctx.restore();
         }
     }
+    drawWinBurst();
 }
 function rotateTile(row,col, dir = 1){
     if (state.won) return;
@@ -513,6 +515,8 @@ function loadStage(index = state.stageIndex){
     state.hovered = null;
     state.totalHouses = state.grid.flat().filter(t => t.type === "house").length;
     state.history = [];
+    state.invalidShake = null;
+    state.winBurst = null;
     if (subtitleEl) subtitleEl.textContent = `CIRCUIT PUZZLE | ${stage.name}`;
     renderStageSelector();
     if (nextStageBtn) nextStageBtn.classList.add("hidden");
@@ -583,6 +587,63 @@ function triggerInvalidMove(row,col){
     }
     SOUND_FX.playInvalid();
     render();
+}
+function triggerWinBurst(){
+    if (!state.fxEnabled) return;
+    const pad = 40;
+    const cellSize = (canvas.width - pad * 2)/state.cols;
+    const particles = [];
+    for (let r = 0; r < state.rows; r++){
+        for (let c = 0; c<state.cols; c++){
+            const tile = state.grid[r][c];
+            if (tile.type !== "house") continue;
+            const cx = pad + (c + 0.5) * cellSize;
+            const cy = pad + (r + 0.5) * cellSize;
+            for (let i = 0; i<14; i++){
+                const angle = (Math.PI * 2 *i)/14 + (Math.random() - 0.5) * 0.35;
+                const speed = 55 + Math.random() * 95;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 2.2 + Math.random() * 2.6,
+                    color: i % 3 === 0 ? "#34f5c5" : "#ffd166"
+                });
+            }
+        }
+    }
+    state.winBurst = {
+        start: performance.now(),
+        duration: 950,
+        particles
+    };
+}
+function drawWinBurst(){
+    const burst = state.winBurst;
+    if (!burst || !state.fxEnabled) return;
+    const elapsed = performance.now() - burst.start;
+    if (elapsed >= burst.duration){
+        state.winBurst = null;
+        return;
+    }
+    const t = elapsed / burst.duration;
+    const seconds = elapsed/1000;
+    const alpha = 1 - t;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of burst.particles){
+        const px = p.x + p.vx * seconds;
+        const py = p.y + p.vy * seconds + 35 * seconds * seconds;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(px,py,p.radius * (1 - t*0.45), 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
 }
 function loop(now){
     const dt = (now - lastTime) / 1000;
