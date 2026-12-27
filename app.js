@@ -602,7 +602,14 @@ window.addEventListener("keydown",(e)=>{
         render();
     } else if (key === " " || key === "enter"){
         if (state.won){
-            loadStage();
+            overlayEl.classList.add("hidden");
+            if (replayBtn) replayBtn.blur();
+            if (nextStageBtn) nextStageBtn.blur();
+            if (state.stageIndex + 1<STAGES.length){
+                loadStage(state.stageIndex + 1);
+            } else{
+                loadStage(state.stageIndex);
+            }
         } else {
             rotateTile(state.selected.r, state.selected.c);
         }
