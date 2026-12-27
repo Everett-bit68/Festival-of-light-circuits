@@ -26,7 +26,7 @@ const DIRS = [
 const STAGES = [
     {
         name: "STAGE 01",
-        par: 6,
+        par: 8,
         grid: [
             [
                 {type: "source",rot:0, locked: true},
@@ -56,7 +56,7 @@ const STAGES = [
     },
     {
         name: "STAGE 02",
-        par: 10,
+        par: 12,
         grid:[
             [
                 {type: "empty", rot: 0, locked: true},
@@ -213,7 +213,7 @@ function computePower(playAudio = true){
         updateHud();
         renderStageSelector();
         if (overlayStarsEl){
-            overlayStarsEl.textContent = `${formatStars(stars)} (Par ${stage.par})`;
+            overlayStarsEl.textContent = formatStars(stars);
         }
         statusTextEl.textContent = "All houses lit!";
         overlayTextEl.textContent = isNewBest ? `New Best! Connected the village in ${state.moves} moves` : `You connected the village in ${state.moves} moves`;

@@ -109,3 +109,6 @@ button:disabled{
 .overlay-stars{
     font-size: 1.35rem; letter-spacing: 0.1em; color: var(--accent-gold); margin-bottom: 10px;
 }
+.overlay-actions .primary-btn{
+    flex: 1 1 120px; max-width: 160px;
+}
