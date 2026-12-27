@@ -182,9 +182,6 @@ const SOUND_FX = {
             setTimeout(()=> this.playTone(f,0.3,"triangle",0.09),i* 90);
         });
     },
-    playRotate(){
-        this.playTone(320,0.06,"triangle",0.06);
-    },
     playInvalid(){
         this.playTone(130,0.1,"sawtooth",0.05);
     }
@@ -293,6 +290,19 @@ function render(){
             const y = pad + r * cellSize;
             const cx = x + cellSize /2;
             const cy = y + cellSize/2;
+            let shakeX = 0;
+            if (state.invalidShake && state.invalidShake.r === r && state.invalidShake.c === c){
+                const elapsed = performance.now() - state.invalidShake.start;
+                const duration = 180;
+                if (elapsed < duration){
+                    const decay = 1 - elapsed / duration;
+                    shakeX = Math.sin(elapsed * 0.08) * 5 * decay;
+                } else {
+                    state.invalidShake = null;
+                }
+            }
+            ctx.save();
+            ctx.translate(shakeX,0);
             ctx.fillStyle = tile.locked?"#111b36" : "#162447";
             ctx.strokeStyle = tile.powered ? "rgba(255,209,102,0.4)" : "rgba(148,163,184,0.2)";
             ctx.lineWidth = 2;
@@ -386,17 +396,7 @@ function render(){
                 ctx.stroke();
                 ctx.restore();
             }
-            let shakeX = 0;
-            if (state.invalidShake && state.invalidShake.r === r && state.invalidShake.c === c){
-                const elapsed = performance.now() - state.invalidShake.start;
-                const duration = 180;
-                if (elapsed < duration){
-                    const decay = 1-elapsed/duration;
-                    shakeX = Math.sin(elapsed * 0.08) * 5 *decay;
-                } else {
-                    state.invalidShake = null;
-                }
-            }
+            ctx.restore();
         }
     }
 }
@@ -626,7 +626,7 @@ canvas.addEventListener("pointerdown",(e)=>{
         triggerInvalidMove(cell.row,cell.col);
         return;
     }
-    rotateTile(cell.row,cell.col, -1);
+    rotateTile(cell.row,cell.col, 1);
 });
 canvas.addEventListener("contextmenu",(e)=>{
     e.preventDefault();
@@ -636,7 +636,7 @@ canvas.addEventListener("contextmenu",(e)=>{
     state.selected = {r:cell.row, c: cell.col};
     const tile = state.grid[cell.row][cell.col];
     if (tile.locked || tile.type === "empty"){
-        render();
+        triggerInvalidMove(cell.row, cell.col,-1);
         return;
     }
     rotateTile(cell.row, cell.col, -1);
