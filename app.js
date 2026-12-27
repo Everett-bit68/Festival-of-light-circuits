@@ -95,6 +95,7 @@ const state = {
     fxEnabled: true,
     stageIndex: 0,
     unlockedStage: 0,
+    bestMoves: {},
     selected: {r:0,c:0},
     hovered: null,
     history: []
@@ -142,6 +143,8 @@ const fxBtn = document.getElementById("fx-btn");
 const subtitleEl = document.querySelector(".subtitle");
 const nextStageBtn = document.getElementById("next-stage-btn");
 const stageSelectorEl = document.getElementById("stage-selector");
+const bestEl = document.getElementById("best-value");
+const STORAGE_KEY = "save_slot";
 let pulsePhase = 0;
 let lastTime = performance.now();
 function getPorts(tile){
@@ -188,8 +191,21 @@ function computePower(playAudio = true){
     }
     if (state.litHouses === state.totalHouses && state.totalHouses > 0 && !state.won){
         state.won = true;
+        const prevBest = state.bestMoves[state.stageIndex];
+        const isNewBest = typeof prevBest !== "number" || state.moves < prevBest;
+        if (isNewBest){
+            state.bestMoves[state.stageIndex] = state.moves;
+        }
+        if (state.stageIndex + 1<STAGES.length){
+            state.unlockedStage = Math.max(state.unlockedStage, state.stageIndex + 1);
+        }
+        savedProgress();
+        updateHud();
+        renderStageSelector();
         statusTextEl.textContent = "All houses lit!";
-        overlayTextEl.textContent = `You connected the village in ${state.moves} moves`;
+        overlayTextEl.textContent = isNewBest ? `New Best! Connected the village in ${state.moves} moves` : `You connected the village in ${state.moves} moves`;
+        overlayEl.classList.remove("hidden");
+        if (playAudio) SOUND_FX.playWin();
     if (state.stageIndex + 1 < STAGES.length){
         state.unlockedStage = Math.max(state.unlockedStage, state.stageIndex + 1);
     }
@@ -205,6 +221,10 @@ function computePower(playAudio = true){
 function updateHud(){
     housesEl.textContent = `${state.litHouses} / ${state.totalHouses}`;
     movesEl.textContent = `${state.moves}`;
+    if (bestEl){
+        const best = state.bestMoves[state.stageIndex];
+        bestEl.textContent = typeof best === "number" ? `${best}` : "--";
+    }
 }
 function render(){
     ctx.clearRect(0,0,canvas.width, canvas.height);
@@ -453,6 +473,27 @@ function renderStageSelector(){
         stageSelectorEl.appendChild(btn);
     });
 }
+function loadProgress(){
+    try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (typeof saved.unlockedStage === "number"){
+            state.unlockedStage = Math.max(0, Math.min(saved.unlockedStage, STAGES.length -1));
+        }
+        if (saved.bestMoves && typeof saved.bestMoves === "object"){
+            state.bestMoves = saved.bestMoves;
+        }
+    } catch (_){}
+}
+function savedProgress(){
+    try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            unlockedStage: state.unlockedStage,
+            bestMoves: state.bestMoves
+        }));
+    } catch (_){}
+}
 function loop(now){
     const dt = (now - lastTime) / 1000;
     lastTime = now;
@@ -460,6 +501,7 @@ function loop(now){
     render();
     requestAnimationFrame(loop);
 }
+loadProgress();
 loadStage();
 requestAnimationFrame(loop);
 canvas.addEventListener("pointermove",(e)=>{
