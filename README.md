@@ -6,7 +6,7 @@ A browser circuit puzzle game built with HTML, CSS, and JavaScript. Route power 
 - 3 stages (two 4×4 grids and one 5×5 finale)
 - Star ratings based on par (8, 12, 18 moves)
 - Undo moves (Z), reset (R), FX toggle (F), and mute (M)
-- Tile shake on invalid moves, power pulses, and a win particle burst
+- Tile shake on invalid moves, power pulses, and a win particle burst in the win screen.
 - Saves unlocks, best moves, and stars in `localStorage`
 
 ## Controls
@@ -17,7 +17,7 @@ A browser circuit puzzle game built with HTML, CSS, and JavaScript. Route power 
 - Z / R / F / M: Undo / Reset / FX / Mute
 
 ## Run
-Open index.html in a browser
+Download this repository and open index.html in a browser
 
 ## Gameplay screenshot
 
