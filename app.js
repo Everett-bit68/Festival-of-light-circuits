@@ -94,6 +94,7 @@ const state = {
     muted: false,
     fxEnabled: true,
     stageIndex: 0,
+    unlockedStage: 0,
     selected: {r:0,c:0},
     hovered: null,
     history: []
@@ -140,6 +141,7 @@ const undoBtn = document.getElementById("undo-btn");
 const fxBtn = document.getElementById("fx-btn");
 const subtitleEl = document.querySelector(".subtitle");
 const nextStageBtn = document.getElementById("next-stage-btn");
+const stageSelectorEl = document.getElementById("stage-selector");
 let pulsePhase = 0;
 let lastTime = performance.now();
 function getPorts(tile){
@@ -188,6 +190,7 @@ function computePower(playAudio = true){
         state.won = true;
         statusTextEl.textContent = "All houses lit!";
         overlayTextEl.textContent = `You connected the village in ${state.moves} moves`;
+        renderStageSelector();
         overlayEl.classList.remove("hidden");
         if (playAudio) SOUND_FX.playWin();
     } else if (state.litHouses >0){
@@ -419,12 +422,33 @@ function loadStage(index = state.stageIndex){
     state.totalHouses = state.grid.flat().filter(t => t.type === "house").length;
     state.history = [];
     if (subtitleEl) subtitleEl.textContent = `CIRCUIT PUZZLE | ${stage.name}`;
+    renderStageSelector();
     if (nextStageBtn) nextStageBtn.classList.add("hidden");
     syncUndoButton();
     overlayEl.classList.add("hidden");
     computePower(false);
     updateHud();
     render();
+}
+function renderStageSelector(){
+    if (!stageSelectorEl) return;
+    stageSelectorEl.innerHTML = "";
+    STAGES.forEach((stage,idx) =>{
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "stage-pill";
+        btn.textContent = `${idx + 1}`;
+        btn.title = stage.name;
+        const unlocked = idx <= state.unlockedStage;
+        btn.disabled = !unlocked;
+        btn.classList.toggle("active",idx === state.stageIndex);
+        btn.addEventListener("click",()=>{
+            if (idx <= state.unlockedStage){
+                loadStage(idx);
+            }
+        });
+        stageSelectorEl.appendChild(btn);
+    });
 }
 function loop(now){
     const dt = (now - lastTime) / 1000;

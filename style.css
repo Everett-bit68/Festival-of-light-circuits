@@ -94,3 +94,20 @@ button:focus-visible{
 .hidden{
     display: none;
 }
+.stage-selector{
+    display: flex; gap: 6px; margin-top: 6px;
+}
+.stage-pill{
+    padding: 3px 9px;
+    font-size: 0.7rem;
+    border-radius: 6px;
+}
+.stage-pill.active{
+    border-color: var(--accent-teal);
+    color: var(--accent-teal);
+    background: rgba(52,245,197,0.1);
+}
+button:disabled{
+    opacity: 0.45;
+    cursor: not-allowed;
+}
