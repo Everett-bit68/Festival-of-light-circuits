@@ -83,6 +83,47 @@ const STAGES = [
                 {type: "empty", rot: 0, locked: true}
             ]
         ]
+    },
+    {
+        name: "STAGE 03",
+        par: 14,
+        grid:[
+            [
+                {type: "empty", rot: 0, locked: true},
+                {type: "empty", rot: 0,locked: true},
+                {type: "house", rot:2, locked: true},
+                {type: "empty", rot: 0, locked: true},
+                {type: "empty", rot: 0, locked: true}
+            ],
+            [
+                {type: "empty",rot:0,locked: true},
+                {type: "corner",rot:0, locked: false},
+                {type: "tee", rot:1, locked: false},
+                {type: "corner",rot:3,locked: false},
+                {type: "empty",rot: 0, locked: true}
+            ],
+            [
+                {type: "source", rot: 0,locked: true},
+                {type: "tee",rot: 0, locked: false},
+                {type: "cross", rot: 0, locked: false},
+                {type: "tee", rot: 2, locked: false},
+                {type: "house", rot: 0, locked: true}
+            ],
+            [
+                {type: "empty", rot: 0, locked: true},
+                {type: "corner", rot:2,locked: false},
+                {type: "straight", rot:1, locked: false},
+                {type: "corner", rot:1, locked: false},
+                {type: "empty", rot: 0, locked: true}
+            ],
+            [
+                {type: "empty",rot:0, locked: true},
+                {type: "empty", rot:0, locked: true},
+                {type: "house", rot: 1, locked: true},
+                {type: "empty", rot: 0, locked: true},
+                {type: "empty", rot: 0, locked: true}
+            ]
+        ]
     }
 ];
 const state = {
