@@ -264,6 +264,7 @@ function computePower(playAudio = true){
         statusTextEl.textContent = "All houses lit!";
         overlayTextEl.textContent = isNewBest ? `New Best! Connected the village in ${state.moves} moves` : `You connected the village in ${state.moves} moves`;
         overlayEl.classList.remove("hidden");
+        triggerWinBurst();
         if (playAudio) SOUND_FX.playWin();
     } else if (state.litHouses >0){
         statusTextEl.textContent = `${state.litHouses} of ${state.totalHouses} houses lit`;
@@ -697,7 +698,7 @@ canvas.addEventListener("contextmenu",(e)=>{
     state.selected = {r:cell.row, c: cell.col};
     const tile = state.grid[cell.row][cell.col];
     if (tile.locked || tile.type === "empty"){
-        triggerInvalidMove(cell.row, cell.col,-1);
+        triggerInvalidMove(cell.row, cell.col);
         return;
     }
     rotateTile(cell.row, cell.col, -1);
@@ -744,7 +745,7 @@ window.addEventListener("keydown",(e)=>{
             rotateTile(state.selected.r, state.selected.c);
         }
     } else if (key === "r"){
-        loadStage();
+        loadStage(state.stageIndex);
     } else if (key === "m"){
         state.muted = !state.muted;
         muteBtn.textContent = state.muted ? "Unmute" : "Mute";
