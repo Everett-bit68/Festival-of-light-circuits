@@ -98,6 +98,7 @@ const state = {
     stageIndex: 0,
     unlockedStage: 0,
     bestMoves: {},
+    bestStars: {},
     selected: {r:0,c:0},
     hovered: null,
     history: []
