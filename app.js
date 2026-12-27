@@ -26,6 +26,7 @@ const DIRS = [
 const STAGES = [
     {
         name: "STAGE 01",
+        par: 6,
         grid: [
             [
                 {type: "source",rot:0, locked: true},
@@ -55,6 +56,7 @@ const STAGES = [
     },
     {
         name: "STAGE 02",
+        par: 10,
         grid:[
             [
                 {type: "empty", rot: 0, locked: true},
@@ -145,6 +147,7 @@ const nextStageBtn = document.getElementById("next-stage-btn");
 const stageSelectorEl = document.getElementById("stage-selector");
 const bestEl = document.getElementById("best-value");
 const STORAGE_KEY = "save_slot";
+const overlayStarsEl = document.getElementById("overlay-stars");
 let pulsePhase = 0;
 let lastTime = performance.now();
 function getPorts(tile){
@@ -199,17 +202,20 @@ function computePower(playAudio = true){
         if (state.stageIndex + 1<STAGES.length){
             state.unlockedStage = Math.max(state.unlockedStage, state.stageIndex + 1);
         }
-        savedProgress();
+        const stage = STAGES[state.stageIndex];
+        const stars = getStarRating(state.moves, stage.par);
+        const prevStars = state.bestStars[state.stageIndex] || 0;
+        if (stars > prevStars){
+            state.bestStars[state.stageIndex] = stars;
+        }
+        saveProgress();
         updateHud();
         renderStageSelector();
+        if (overlayStarsEl){
+            overlayStarsEl.textContent = `${formatStars(stars)} (Par ${stage.par})`;
+        }
         statusTextEl.textContent = "All houses lit!";
         overlayTextEl.textContent = isNewBest ? `New Best! Connected the village in ${state.moves} moves` : `You connected the village in ${state.moves} moves`;
-        overlayEl.classList.remove("hidden");
-        if (playAudio) SOUND_FX.playWin();
-    if (state.stageIndex + 1 < STAGES.length){
-        state.unlockedStage = Math.max(state.unlockedStage, state.stageIndex + 1);
-    }
-        renderStageSelector();
         overlayEl.classList.remove("hidden");
         if (playAudio) SOUND_FX.playWin();
     } else if (state.litHouses >0){
@@ -470,6 +476,8 @@ function renderStageSelector(){
                 loadStage(idx);
             }
         });
+        const earned = state.bestStars[idx] || 0;
+        btn.textContent = earned > 0 ? `${idx + 1} ${"★".repeat(earned)}` : `${idx + 1}`;
         stageSelectorEl.appendChild(btn);
     });
 }
@@ -484,15 +492,27 @@ function loadProgress(){
         if (saved.bestMoves && typeof saved.bestMoves === "object"){
             state.bestMoves = saved.bestMoves;
         }
+        if (saved.bestStars && typeof saved.bestStars === "object"){
+            state.bestStars = saved.bestStars;
+        }
     } catch (_){}
 }
-function savedProgress(){
+function saveProgress(){
     try{
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
             unlockedStage: state.unlockedStage,
-            bestMoves: state.bestMoves
+            bestMoves: state.bestMoves,
+            bestStars: state.bestStars
         }));
     } catch (_){}
+}
+function getStarRating(moves, par = 8){
+    if (moves <= par) return 3;
+    if (moves <= Math.ceil(par * 1.4)) return 2;
+    return 1;
+}
+function formatStars(count){
+    return "★".repeat(count) + "☆".repeat(3-count);
 }
 function loop(now){
     const dt = (now - lastTime) / 1000;
