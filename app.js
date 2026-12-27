@@ -190,6 +190,9 @@ function computePower(playAudio = true){
         state.won = true;
         statusTextEl.textContent = "All houses lit!";
         overlayTextEl.textContent = `You connected the village in ${state.moves} moves`;
+    if (state.stageIndex + 1 < STAGES.length){
+        state.unlockedStage = Math.max(state.unlockedStage, state.stageIndex + 1);
+    }
         renderStageSelector();
         overlayEl.classList.remove("hidden");
         if (playAudio) SOUND_FX.playWin();
