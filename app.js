@@ -142,7 +142,8 @@ const state = {
     bestStars: {},
     selected: {r:0,c:0},
     hovered: null,
-    history: []
+    history: [],
+    invalidShake: null
 };
 const SOUND_FX = {
     ctx: null,
@@ -180,6 +181,12 @@ const SOUND_FX = {
         [523.25,659.25,784,1046.5].forEach((f,i)=>{
             setTimeout(()=> this.playTone(f,0.3,"triangle",0.09),i* 90);
         });
+    },
+    playRotate(){
+        this.playTone(320,0.06,"triangle",0.06);
+    },
+    playInvalid(){
+        this.playTone(130,0.1,"sawtooth",0.05);
     }
 };
 const undoBtn = document.getElementById("undo-btn");
@@ -379,6 +386,17 @@ function render(){
                 ctx.stroke();
                 ctx.restore();
             }
+            let shakeX = 0;
+            if (state.invalidShake && state.invalidShake.r === r && state.invalidShake.c === c){
+                const elapsed = performance.now() - state.invalidShake.start;
+                const duration = 180;
+                if (elapsed < duration){
+                    const decay = 1-elapsed/duration;
+                    shakeX = Math.sin(elapsed * 0.08) * 5 *decay;
+                } else {
+                    state.invalidShake = null;
+                }
+            }
         }
     }
 }
@@ -386,7 +404,10 @@ function rotateTile(row,col, dir = 1){
     if (state.won) return;
     if (row <0|| row>=state.rows||col<0||col>= state.cols) return;
     const tile = state.grid[row][col];
-    if (tile.locked || tile.type === "empty") return;
+    if (tile.locked || tile.type === "empty"){
+        triggerInvalidMove(row,col);
+        return;
+    }
     state.history.push({r:row,c:col,prevRot:tile.rot});
     tile.rot = (tile.rot + dir + 4) %4;
     state.moves += 1;
@@ -475,7 +496,7 @@ function drawLockIndicator(x,y,cellSize,tile){
 function toggleFx(){
     state.fxEnabled = !state.fxEnabled;
     if (fxBtn){
-        fxBtn.textContent = state.fxEnabled ? "FX : On" : "FX: Off";
+        fxBtn.textContent = state.fxEnabled ? "FX: On" : "FX: Off";
     }
     render();
 }
@@ -556,6 +577,13 @@ function getStarRating(moves, par = 8){
 function formatStars(count){
     return "★".repeat(count) + "☆".repeat(3-count);
 }
+function triggerInvalidMove(row,col){
+    if (state.fxEnabled){
+        state.invalidShake = {r: row,c: col, start: performance.now()};
+    }
+    SOUND_FX.playInvalid();
+    render();
+}
 function loop(now){
     const dt = (now - lastTime) / 1000;
     lastTime = now;
@@ -595,10 +623,10 @@ canvas.addEventListener("pointerdown",(e)=>{
     state.selected = {r: cell.row, c: cell.col};
     const tile = state.grid[cell.row][cell.col];
     if (tile.locked || tile.type === "empty"){
-        render();
+        triggerInvalidMove(cell.row,cell.col);
         return;
     }
-    rotateTile(cell.row,cell.col);
+    rotateTile(cell.row,cell.col, -1);
 });
 canvas.addEventListener("contextmenu",(e)=>{
     e.preventDefault();
